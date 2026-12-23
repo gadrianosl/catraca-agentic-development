@@ -28,7 +28,13 @@ Serão criadas por seed idempotente na etapa de infraestrutura. Credenciais fina
 | Dependências e waves | [docs/dependency-graph.md](docs/dependency-graph.md) |
 | Estado | [docs/project-state.json](docs/project-state.json) |
 | Instruções de agentes | [AGENTS.md](AGENTS.md) |
-| Specs/planos/contratos/avaliações | [features/](features/) |
+| F01 — Identidade | [spec](features/F01-auth/spec.md) · [plan](features/F01-auth/plan.md) · [contract](features/F01-auth/contract.md) · [evaluations](features/F01-auth/evaluations/) |
+| F02 — Eventos | [spec](features/F02-events/spec.md) · [plan](features/F02-events/plan.md) · [contract](features/F02-events/contract.md) · [evaluations](features/F02-events/evaluations/) |
+| F03 — Compras | [spec](features/F03-purchases/spec.md) · [plan](features/F03-purchases/plan.md) · [contract](features/F03-purchases/contract.md) · [evaluations](features/F03-purchases/evaluations/) |
+| F04 — Gateway | [spec](features/F04-payment/spec.md) · [plan](features/F04-payment/plan.md) · [contract](features/F04-payment/contract.md) · [evaluations](features/F04-payment/evaluations/) |
+| F05 — Check-in | [spec](features/F05-checkin/spec.md) · [plan](features/F05-checkin/plan.md) · [contract](features/F05-checkin/contract.md) · [evaluations](features/F05-checkin/evaluations/) |
+| F06 — Painel | [spec](features/F06-dashboard/spec.md) · [plan](features/F06-dashboard/plan.md) · [contract](features/F06-dashboard/contract.md) · [evaluations](features/F06-dashboard/evaluations/) |
+| F07 — API parceiros | [spec](features/F07-partner-api/spec.md) · [plan](features/F07-partner-api/plan.md) · [contract](features/F07-partner-api/contract.md) · [evaluations](features/F07-partner-api/evaluations/) |
 
 ## Features
 F01 Identidade; F02 Gestão de eventos; F03 Vitrine e compras; F04 Gateway; F05 Check-in; F06 Painel; F07 API de parceiros.
