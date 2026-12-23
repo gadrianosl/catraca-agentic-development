@@ -1,0 +1,16 @@
+{
+  "project": "catraca-agentic-development",
+  "status": "planning",
+  "updatedAt": "2026-12-23",
+  "features": {
+    "F01": {"name": "Identidade e autorização", "status": "planned", "latestEvaluation": null},
+    "F02": {"name": "Gestão de eventos", "status": "planned", "latestEvaluation": null},
+    "F03": {"name": "Vitrine e compras", "status": "planned", "latestEvaluation": null},
+    "F04": {"name": "Gateway simulado", "status": "planned", "latestEvaluation": null},
+    "F05": {"name": "Check-in", "status": "planned", "latestEvaluation": null},
+    "F06": {"name": "Painel", "status": "planned", "latestEvaluation": null},
+    "F07": {"name": "API de parceiros", "status": "planned", "latestEvaluation": null}
+  },
+  "waves": {"W0": "in_progress", "W1": "planned", "W2": "planned", "W3": "planned", "W4": "planned"},
+  "harness": {"up": "make up", "down": "make down", "gates": "make gates", "status": "not_implemented"}
+}
