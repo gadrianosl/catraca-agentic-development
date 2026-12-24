@@ -26,14 +26,14 @@ Construir o MVP Catraca conforme o brief original, preservando rastreabilidade d
 - Contrato da API de parceiros é fixo conforme PRD.
 
 ## Harness obrigatório
-Comandos-alvo a implementar:
+Comandos implementados no harness inicial:
 - Subir: `make up`
 - Derrubar: `make down`
 - Gates: `make gates`
 
-`make up` deve iniciar todo o ambiente e carregar seed idempotente.
-`make down` deve encerrar os recursos iniciados pelo projeto.
-`make gates` deve executar testes automatizados e verificações estáticas.
+`make up` inicia os serviços e carrega seed local idempotente.
+`make down` encerra os serviços sem remover o volume de dados.
+`make gates` valida Compose, executa testes backend, build Angular e health check.
 
 ## Mapa de artefatos
 - PRD: `docs/PRD.md`
