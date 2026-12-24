@@ -2,7 +2,7 @@
 
 MVP de venda e gestão de ingressos para eventos pequenos, construído a partir do brief do desafio e com desenvolvimento orientado por especificações (SDD).
 
-> **Estado atual:** fundação documental. Produto e harness ainda não implementados.
+ > **Estado atual:** harness inicial publicado; execução real ainda precisa ser validada em uma máquina com Docker. As features de negócio ainda não foram implementadas.
 
 ## Como rodar
 Pré-requisitos planejados: Git, Docker e Docker Compose; Node.js LTS para desenvolvimento frontend. Runtime Java será executado em container.
