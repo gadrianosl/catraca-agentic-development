@@ -1,0 +1,28 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: catraca-api
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:catraca}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${DB_USERNAME:catraca}
+    password: ${DB_PASSWORD:catraca_dev}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  flyway:
+    enabled: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+seed:
+  enabled: ${SEED_ENABLED:false}
+  organizer-a:
+    email: ${SEED_ORGANIZER_A_EMAIL:organizador.a@catraca.local}
+    password: ${SEED_ORGANIZER_A_PASSWORD:OrganizadorA123!}
+  organizer-b:
+    email: ${SEED_ORGANIZER_B_EMAIL:organizador.b@catraca.local}
+    password: ${SEED_ORGANIZER_B_PASSWORD:OrganizadorB123!}
+  participant:
+    email: ${SEED_PARTICIPANT_EMAIL:participante@catraca.local}
+    password: ${SEED_PARTICIPANT_PASSWORD:Participante123!}

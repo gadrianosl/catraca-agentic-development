@@ -7,7 +7,7 @@ MVP de venda e gestão de ingressos para eventos pequenos, construído a partir 
 ## Como rodar
 Pré-requisitos planejados: Git, Docker e Docker Compose; Node.js LTS para desenvolvimento frontend. Runtime Java será executado em container.
 
-Comandos-alvo a implementar:
+Comandos disponíveis no harness inicial (Docker Compose v2, Docker e curl necessários):
 - Subir aplicação + banco + seed: `make up`
 - Derrubar recursos do projeto: `make down`
 - Executar gates e testes: `make gates`
@@ -18,7 +18,12 @@ Comandos-alvo a implementar:
 - API parceiros: `http://localhost:8080/api/partner`
 
 ## Credenciais
-Serão criadas por seed idempotente na etapa de infraestrutura. Credenciais finais e chave de parceiro serão documentadas quando implementadas. O modo padrão usa gateway simulado, sem chave real.
+Serão criadas por seed idempotente na etapa de infraestrutura. Credenciais locais (somente desenvolvimento, alteráveis em `.env`):
+- Organizador A: `organizador.a@catraca.local` / `OrganizadorA123!`
+- Organizador B: `organizador.b@catraca.local` / `OrganizadorB123!`
+- Participante: `participante@catraca.local` / `Participante123!`
+
+A seed é idempotente e habilitada explicitamente pelo Compose local. Não use essas credenciais em produção. O gateway permanece simulado.
 
 ## Mapa de artefatos
 | Artefato | Caminho |
@@ -35,6 +40,16 @@ Serão criadas por seed idempotente na etapa de infraestrutura. Credenciais fina
 | F05 — Check-in | [spec](features/F05-checkin/spec.md) · [plan](features/F05-checkin/plan.md) · [contract](features/F05-checkin/contract.md) · [evaluations](features/F05-checkin/evaluations/) |
 | F06 — Painel | [spec](features/F06-dashboard/spec.md) · [plan](features/F06-dashboard/plan.md) · [contract](features/F06-dashboard/contract.md) · [evaluations](features/F06-dashboard/evaluations/) |
 | F07 — API parceiros | [spec](features/F07-partner-api/spec.md) · [plan](features/F07-partner-api/plan.md) · [contract](features/F07-partner-api/contract.md) · [evaluations](features/F07-partner-api/evaluations/) |
+
+## Harness local
+
+1. Copie `.env.example` para `.env` (o comando `make up` faz isso automaticamente).
+2. Execute `make up` para subir MySQL, API, frontend e seed.
+3. Acesse `http://localhost:4200`; health da API em `http://localhost:8080/actuator/health`.
+4. Execute `make gates` para validar configuração Compose, testes backend, build Angular e health da API.
+5. Execute `make down` para parar os serviços. `make clean` também remove o volume do banco.
+
+O harness inicial é uma fundação de desenvolvimento, não uma implantação de produção. As funcionalidades de negócio ainda serão implementadas por feature/PR.
 
 ## Features
 F01 Identidade; F02 Gestão de eventos; F03 Vitrine e compras; F04 Gateway; F05 Check-in; F06 Painel; F07 API de parceiros.
