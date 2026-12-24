@@ -1,6 +1,6 @@
 # Arquitetura — decisões iniciais
 
-**Status:** proposta técnica inicial, sujeita a ADR/PR sem alterar o brief.
+**Status:** stack aplicada ao harness inicial; decisões de domínio e implementação das features permanecem sujeitas a ADR/PR sem alterar o brief.
 
 ## Stack proposta
 - Backend: Java 21, Spring Boot, Spring Security, Spring Data JPA e Flyway.
