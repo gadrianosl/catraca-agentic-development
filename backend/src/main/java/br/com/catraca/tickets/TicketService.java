@@ -28,18 +28,16 @@ public class TicketService {
    */
   @Transactional
   public TicketView purchase(String eventId, String buyerEmail, String cardNumber) {
-    String normalizedEmail = normalizeEmail(buyerEmail);
-    String participantId = findParticipantId(normalizedEmail);
-    return purchaseInternal(eventId, normalizedEmail, cardNumber, participantId);
+    return purchaseInternal(eventId, normalizeEmail(buyerEmail), cardNumber, true);
   }
 
   /** Partner API purchases use the same event lock and capacity counter, without a participant account. */
   @Transactional
   public TicketView purchaseForPartner(String eventId, String buyerEmail, String cardNumber) {
-    return purchaseInternal(eventId, normalizeEmail(buyerEmail), cardNumber, null);
+    return purchaseInternal(eventId, normalizeEmail(buyerEmail), cardNumber, false);
   }
 
-  private TicketView purchaseInternal(String eventId, String normalizedEmail, String cardNumber, String participantId) {
+  private TicketView purchaseInternal(String eventId, String normalizedEmail, String cardNumber, boolean participantPurchase) {
     if (cardNumber == null || !cardNumber.matches("\\d{16}")) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Card number must contain exactly 16 digits");
     }
@@ -56,6 +54,10 @@ public class TicketService {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Event not found");
     }
     PurchaseEvent event = eligible.get(0);
+    // Do not perform a consistent-read query before acquiring the event lock.
+    // Under MySQL REPEATABLE READ, the first snapshot must be taken after this lock
+    // so a waiter sees tickets committed by the transaction that held the lock first.
+    String participantId = participantPurchase ? findParticipantId(normalizedEmail) : null;
     Integer occupied = jdbc.queryForObject("""
       SELECT COUNT(*) FROM ticket
       WHERE event_id = ? AND status IN ('pending', 'confirmed')
