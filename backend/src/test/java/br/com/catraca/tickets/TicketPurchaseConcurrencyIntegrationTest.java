@@ -73,11 +73,12 @@ class TicketPurchaseConcurrencyIntegrationTest {
     try {
       List<Future<Boolean>> futures = new ArrayList<>();
       for (int i = 0; i < requests; i++) {
+        boolean partnerChannel = i % 2 != 0;
         futures.add(pool.submit(() -> {
           ready.countDown();
           if (!start.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("Start barrier timed out");
           try {
-            if (Thread.currentThread().getId() % 2 == 0) {
+            if (!partnerChannel) {
               tickets.purchase(eventId, participantEmail, "4111111111110001");
             } else {
               tickets.purchaseForPartner(eventId, "partner-buyer@example.com", "4111111111110001");
