@@ -127,7 +127,7 @@ class AppComponent implements OnInit {
   myTickets: TicketRow[] = [];
   selectedEvent?: EventView;
   loginEmail = 'participante@catraca.local';
-  password = 'Participante123!';
+  password = '';
   email = '';
   cardNumber = '4111111111110001';
   message = '';
