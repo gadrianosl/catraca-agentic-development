@@ -52,6 +52,8 @@ public class AuthController {
       HttpServletRequest servletRequest, HttpServletResponse servletResponse) {
     Authentication authentication = authenticationManager.authenticate(
       UsernamePasswordAuthenticationToken.unauthenticated(request.email().toLowerCase(), request.password()));
+    // Rotate the session identifier after successful authentication to mitigate session fixation.
+    servletRequest.changeSessionId();
     SecurityContext context = SecurityContextHolder.createEmptyContext();
     context.setAuthentication(authentication);
     SecurityContextHolder.setContext(context);
