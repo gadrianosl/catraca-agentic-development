@@ -53,7 +53,7 @@ class TicketPurchaseConcurrencyIntegrationTest {
   }
 
   @Test
-  void twoIndependentBurstsOfThirtyPurchasesNeverOversellCapacityFive() throws Exception {
+  void twoIndependentMixedChannelBurstsNeverOversellCapacityFive() throws Exception {
     assertBurstHasExactlyFiveWinners();
     assertBurstHasExactlyFiveWinners();
   }
@@ -77,7 +77,11 @@ class TicketPurchaseConcurrencyIntegrationTest {
           ready.countDown();
           if (!start.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("Start barrier timed out");
           try {
-            tickets.purchase(eventId, participantEmail, "4111111111110001");
+            if (Thread.currentThread().getId() % 2 == 0) {
+              tickets.purchase(eventId, participantEmail, "4111111111110001");
+            } else {
+              tickets.purchaseForPartner(eventId, "partner-buyer@example.com", "4111111111110001");
+            }
             return true;
           } catch (ResponseStatusException error) {
             if (error.getStatusCode() == HttpStatus.CONFLICT) return false;
