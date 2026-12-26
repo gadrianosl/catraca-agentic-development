@@ -11,6 +11,7 @@ interface EventView {
 interface TicketView {
   id: string; eventId: string; code: string; status: string; priceCents: number; createdAt: string;
 }
+interface CheckInResult { message: string; checkedIn: boolean; }
 interface TicketRow {
   id: string; eventId: string; eventName: string; startsAt: string; venue: string;
   code: string; status: string; priceCents: number; purchasedAt: string;
@@ -48,6 +49,15 @@ interface TicketRow {
         </form>
       </section>
 
+      <section *ngIf="role === 'ORGANIZER'" class="checkin-panel">
+        <div><p class="eyebrow">OPERAÇÃO DO EVENTO</p><h2>Validar ingresso</h2><p class="venue">Selecione um evento sob sua responsabilidade e informe o código.</p></div>
+        <div class="checkin-form">
+          <label>Evento<select name="managedEvent" [(ngModel)]="managedEventId"><option value="">Selecione um evento</option><option *ngFor="let event of managedEvents" [value]="event.id">{{ event.name }} · {{ event.status }}</option></select></label>
+          <label>Código do ingresso<input name="checkinCode" [(ngModel)]="checkInCode" placeholder="CAT-..." autocomplete="off"></label>
+          <button class="button" [disabled]="busy || !managedEventId || !checkInCode.trim()" (click)="checkIn()">Validar entrada</button>
+          <p class="checkin-result" *ngIf="checkInMessage" [class.success]="checkInSuccess">{{ checkInMessage }}</p>
+        </div>
+      </section>
       <p class="notice" *ngIf="message">{{ message }}</p>
 
       <section class="events">
@@ -116,9 +126,12 @@ interface TicketRow {
     .empty{background:white;border:1px dashed #cbd5e1;border-radius:12px;padding:30px;color:#64748b;text-align:center}
     .ticket-list{display:grid;gap:10px}.ticket{display:flex;justify-content:space-between;align-items:center;background:white;border:1px solid #e2e8f0;border-radius:12px;padding:18px 22px}
     .ticket-code{text-align:right;display:grid;gap:4px}.ticket-code span{font-size:10px;text-transform:uppercase;color:#ea580c;font-weight:800}.ticket-code strong{font-size:15px;letter-spacing:.08em}.ticket-code small{color:#64748b}
+    .checkin-panel{background:white;border:1px solid #e2e8f0;border-radius:16px;padding:24px;margin:22px 0;display:grid;grid-template-columns:1fr 1.4fr;gap:28px}
+    .checkin-form{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.checkin-form select{width:100%;height:42px;border:1px solid #cbd5e1;border-radius:8px;padding:0 12px;background:white;color:#172554;font:inherit}
+    .checkin-result{width:100%;margin:4px 0 0;padding:12px;border-radius:8px;background:#fff7ed;color:#9a3412;font-weight:800}.checkin-result.success{background:#ecfdf5;color:#166534}
     .purchase-form small{width:100%;color:#64748b} .notice{padding:12px 16px;background:#fff7ed;color:#9a3412;border-radius:9px;font-size:13px}
     footer{border-top:1px solid #e2e8f0;padding-top:20px;margin-top:60px;font-size:11px;font-weight:800;letter-spacing:.1em;color:#64748b}
-    @media(max-width:680px){.shell{padding:16px}.hero{padding:34px 25px;min-height:270px}.hero-mark{right:10px;font-size:190px}.login-panel,.purchase-panel{grid-template-columns:1fr}.ticket{align-items:start;gap:12px}.ticket-code{max-width:150px;overflow-wrap:anywhere}}
+    @media(max-width:680px){.shell{padding:16px}.hero{padding:34px 25px;min-height:270px}.hero-mark{right:10px;font-size:190px}.login-panel,.purchase-panel,.checkin-panel{grid-template-columns:1fr}.ticket{align-items:start;gap:12px}.ticket-code{max-width:150px;overflow-wrap:anywhere}}
   `]
 })
 class AppComponent implements OnInit {
@@ -129,6 +142,12 @@ class AppComponent implements OnInit {
   loginEmail = 'participante@catraca.local';
   password = '';
   email = '';
+  role = '';
+  managedEvents: EventView[] = [];
+  managedEventId = '';
+  checkInCode = '';
+  checkInMessage = '';
+  checkInSuccess = false;
   cardNumber = '4111111111110001';
   message = '';
   busy = false;
@@ -142,20 +161,22 @@ class AppComponent implements OnInit {
   }
   private async restoreSession(): Promise<void> {
     try {
-      const me = await firstValueFrom(this.http.get<{email:string}>(this.api + '/auth/me', {withCredentials:true}));
-      this.email = me.email;
-      this.loadTickets();
+      const me = await firstValueFrom(this.http.get<{email:string,role:string}>(this.api + '/auth/me', {withCredentials:true}));
+      this.email = me.email; this.role = me.role;
+      if (this.role === 'PARTICIPANT') this.loadTickets();
+      if (this.role === 'ORGANIZER') this.loadManagedEvents();
     } catch { /* visitor is not signed in */ }
   }
   async login(): Promise<void> {
     this.busy = true; this.message = '';
     try {
       const token = await this.csrfToken();
-      const result = await firstValueFrom(this.http.post<{email:string}>(this.api + '/auth/login',
+      const result = await firstValueFrom(this.http.post<{email:string,role:string}>(this.api + '/auth/login',
         {email:this.loginEmail,password:this.password},
         {withCredentials:true,headers:new HttpHeaders({'X-XSRF-TOKEN':token})}));
-      this.email = result.email; this.password = ''; this.message = 'Login realizado com sucesso.';
-      this.loadTickets();
+      this.email = result.email; this.role = result.role; this.password = ''; this.message = 'Login realizado com sucesso.';
+      if (this.role === 'PARTICIPANT') this.loadTickets();
+      if (this.role === 'ORGANIZER') this.loadManagedEvents();
     } catch { this.message = 'Não foi possível entrar. Confira e-mail e senha.'; }
     finally { this.busy = false; }
   }
@@ -163,10 +184,26 @@ class AppComponent implements OnInit {
     try {
       const token = await this.csrfToken();
       await firstValueFrom(this.http.post(this.api + '/auth/logout', {}, {withCredentials:true,headers:new HttpHeaders({'X-XSRF-TOKEN':token})}));
-    } finally { this.email = ''; this.myTickets = []; this.message = 'Você saiu da sua conta.'; }
+    } finally { this.email = ''; this.role = ''; this.myTickets = []; this.managedEvents = []; this.managedEventId = ''; this.message = 'Você saiu da sua conta.'; }
   }
   loadEvents(): void {
     this.http.get<EventView[]>(this.api + '/events').subscribe({next: rows => this.events = rows, error: () => this.message = 'Não foi possível carregar os eventos.'});
+  }
+  loadManagedEvents(): void {
+    this.http.get<EventView[]>(this.api + '/organizer/events', {withCredentials:true}).subscribe({next: rows => this.managedEvents = rows, error: () => this.checkInMessage = 'Não foi possível carregar os eventos.'});
+  }
+  async checkIn(): Promise<void> {
+    if (!this.managedEventId || !this.checkInCode.trim()) return;
+    this.busy = true; this.checkInMessage = '';
+    try {
+      const token = await this.csrfToken();
+      const result = await firstValueFrom(this.http.post<CheckInResult>(this.api + '/organizer/events/' + this.managedEventId + '/check-in', {code:this.checkInCode.trim()}, {withCredentials:true,headers:new HttpHeaders({'X-XSRF-TOKEN':token})}));
+      this.checkInMessage = result.message; this.checkInSuccess = result.checkedIn;
+      if (result.checkedIn) this.checkInCode = '';
+    } catch (error: any) {
+      this.checkInMessage = error?.status === 403 ? 'Acesso negado.' : error?.status === 404 ? 'Evento não encontrado.' : 'Não foi possível validar o ingresso.';
+      this.checkInSuccess = false;
+    } finally { this.busy = false; }
   }
   loadTickets(): void {
     this.http.get<TicketRow[]>(this.api + '/participant/tickets', {withCredentials:true}).subscribe({next: rows => this.myTickets = rows, error: () => this.myTickets = []});
