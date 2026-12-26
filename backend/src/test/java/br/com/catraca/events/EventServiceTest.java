@@ -45,7 +45,7 @@ class EventServiceTest {
   @Test
   void rejectsNonPositivePriceBeforeDatabaseAccess() {
     ResponseStatusException exception = assertThrows(ResponseStatusException.class,
-      () -> service.create("Show", new EventService.EventCommand(
+      () -> service.create("organizador.a@catraca.local", new EventService.EventCommand(
         "Show", Instant.now().plusSeconds(3600), "Arena", 100, 0)));
     assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
     verifyNoInteractions(jdbc);
