@@ -9,6 +9,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import br.com.catraca.config.SecurityConfiguration;
+import br.com.catraca.events.EventController;
+import br.com.catraca.events.EventService;
 import br.com.catraca.security.DatabaseUserDetailsService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,23 +22,21 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-@WebMvcTest(controllers = {AuthController.class, SecurityAccessIntegrationTest.ProbeController.class})
+@WebMvcTest(controllers = {AuthController.class, EventController.class})
 @Import(SecurityConfiguration.class)
 class SecurityAccessIntegrationTest {
   @Autowired MockMvc mvc;
   @Autowired PasswordEncoder passwordEncoder;
   @MockBean AuthService authService;
   @MockBean DatabaseUserDetailsService users;
+  @MockBean EventService events;
 
   @Test
   void organizerEndpointsRejectAnonymousRequests() throws Exception {
-    mvc.perform(get("/api/organizer/probe"))
+    mvc.perform(get("/api/organizer/events"))
       .andExpect(status().isUnauthorized());
   }
 
@@ -105,10 +105,4 @@ class SecurityAccessIntegrationTest {
       .andExpect(status().isForbidden());
   }
 
-  @Controller
-  static class ProbeController {
-    @GetMapping("/api/organizer/probe")
-    @ResponseBody
-    String probe() { return "organizer-ok"; }
-  }
 }
