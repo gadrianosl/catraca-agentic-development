@@ -11,6 +11,7 @@ interface EventView {
 interface TicketView {
   id: string; eventId: string; code: string; status: string; priceCents: number; createdAt: string;
 }
+interface CheckInResult { message: string; checkedIn: boolean; }
 interface TicketRow {
   id: string; eventId: string; eventName: string; startsAt: string; venue: string;
   code: string; status: string; priceCents: number; purchasedAt: string;
@@ -129,6 +130,12 @@ class AppComponent implements OnInit {
   loginEmail = 'participante@catraca.local';
   password = '';
   email = '';
+  role = '';
+  managedEvents: EventView[] = [];
+  managedEventId = '';
+  checkInCode = '';
+  checkInMessage = '';
+  checkInSuccess = false;
   cardNumber = '4111111111110001';
   message = '';
   busy = false;
@@ -142,20 +149,22 @@ class AppComponent implements OnInit {
   }
   private async restoreSession(): Promise<void> {
     try {
-      const me = await firstValueFrom(this.http.get<{email:string}>(this.api + '/auth/me', {withCredentials:true}));
-      this.email = me.email;
-      this.loadTickets();
+      const me = await firstValueFrom(this.http.get<{email:string,role:string}>(this.api + '/auth/me', {withCredentials:true}));
+      this.email = me.email; this.role = me.role;
+      if (this.role === 'PARTICIPANT') this.loadTickets();
+      if (this.role === 'ORGANIZER') this.loadManagedEvents();
     } catch { /* visitor is not signed in */ }
   }
   async login(): Promise<void> {
     this.busy = true; this.message = '';
     try {
       const token = await this.csrfToken();
-      const result = await firstValueFrom(this.http.post<{email:string}>(this.api + '/auth/login',
+      const result = await firstValueFrom(this.http.post<{email:string,role:string}>(this.api + '/auth/login',
         {email:this.loginEmail,password:this.password},
         {withCredentials:true,headers:new HttpHeaders({'X-XSRF-TOKEN':token})}));
-      this.email = result.email; this.password = ''; this.message = 'Login realizado com sucesso.';
-      this.loadTickets();
+      this.email = result.email; this.role = result.role; this.password = ''; this.message = 'Login realizado com sucesso.';
+      if (this.role === 'PARTICIPANT') this.loadTickets();
+      if (this.role === 'ORGANIZER') this.loadManagedEvents();
     } catch { this.message = 'Não foi possível entrar. Confira e-mail e senha.'; }
     finally { this.busy = false; }
   }
@@ -163,7 +172,7 @@ class AppComponent implements OnInit {
     try {
       const token = await this.csrfToken();
       await firstValueFrom(this.http.post(this.api + '/auth/logout', {}, {withCredentials:true,headers:new HttpHeaders({'X-XSRF-TOKEN':token})}));
-    } finally { this.email = ''; this.myTickets = []; this.message = 'Você saiu da sua conta.'; }
+    } finally { this.email = ''; this.role = ''; this.myTickets = []; this.managedEvents = []; this.managedEventId = ''; this.message = 'Você saiu da sua conta.'; }
   }
   loadEvents(): void {
     this.http.get<EventView[]>(this.api + '/events').subscribe({next: rows => this.events = rows, error: () => this.message = 'Não foi possível carregar os eventos.'});
