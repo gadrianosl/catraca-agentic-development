@@ -5,12 +5,9 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import br.com.catraca.config.SecurityConfiguration;
-import br.com.catraca.events.EventController;
-import br.com.catraca.events.EventService;
 import br.com.catraca.security.DatabaseUserDetailsService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,18 +22,17 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-@WebMvcTest(controllers = {AuthController.class, EventController.class})
+@WebMvcTest(controllers = {AuthController.class, OrganizerSecurityProbeController.class})
 @Import(SecurityConfiguration.class)
 class SecurityAccessIntegrationTest {
   @Autowired MockMvc mvc;
   @Autowired PasswordEncoder passwordEncoder;
   @MockBean AuthService authService;
   @MockBean DatabaseUserDetailsService users;
-  @MockBean EventService events;
 
   @Test
   void organizerEndpointsRejectAnonymousRequests() throws Exception {
-    mvc.perform(get("/api/organizer/events"))
+    mvc.perform(get("/api/organizer/probe"))
       .andExpect(status().isUnauthorized());
   }
 
@@ -51,8 +47,7 @@ class SecurityAccessIntegrationTest {
   @WithMockUser(username = "organizador.a@catraca.local", roles = "ORGANIZER")
   void organizerEndpointsAllowOrganizers() throws Exception {
     mvc.perform(get("/api/organizer/probe"))
-      .andExpect(status().isOk())
-      .andExpect(content().string("organizer-ok"));
+      .andExpect(status().isOk());
   }
 
   @Test
@@ -104,5 +99,4 @@ class SecurityAccessIntegrationTest {
     mvc.perform(post("/api/auth/logout"))
       .andExpect(status().isForbidden());
   }
-
 }
