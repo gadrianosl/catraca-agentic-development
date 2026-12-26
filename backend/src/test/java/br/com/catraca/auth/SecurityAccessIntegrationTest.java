@@ -87,7 +87,7 @@ class SecurityAccessIntegrationTest {
     MvcResult login = mvc.perform(post("/api/auth/login")
         .with(csrf())
         .contentType(MediaType.APPLICATION_JSON)
-        .content("{\\"email\\":\\"" + email + "\\",\\"password\\":\\"" + password + "\\"}"))
+        .content("{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}"))
       .andExpect(status().isOk())
       .andReturn();
     MockHttpSession session = (MockHttpSession) login.getRequest().getSession(false);
