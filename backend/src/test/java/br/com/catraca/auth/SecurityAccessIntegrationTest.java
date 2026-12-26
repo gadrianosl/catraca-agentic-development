@@ -78,14 +78,29 @@ class SecurityAccessIntegrationTest {
   }
 
   @Test
-  void logoutInvalidatesSessionAndRequiresCsrf() throws Exception {
+  void logoutInvalidatesAuthenticatedSession() throws Exception {
+    String email = "organizador.a@catraca.local";
+    String password = "OrganizadorA123!";
+    when(users.loadUserByUsername(email)).thenReturn(User.withUsername(email)
+      .password(passwordEncoder.encode(password)).roles("ORGANIZER").build());
+
     MvcResult login = mvc.perform(post("/api/auth/login")
         .with(csrf())
         .contentType(MediaType.APPLICATION_JSON)
-        .content("{\"email\":\"organizador.a@catraca.local\",\"password\":\"OrganizadorA123!\"}"))
-      .andExpect(status().isUnauthorized())
+        .content("{\\"email\\":\\"" + email + "\\",\\"password\\":\\"" + password + "\\"}"))
+      .andExpect(status().isOk())
       .andReturn();
+    MockHttpSession session = (MockHttpSession) login.getRequest().getSession(false);
 
+    mvc.perform(post("/api/auth/logout").session(session).with(csrf()))
+      .andExpect(status().isNoContent());
+
+    mvc.perform(get("/api/auth/me").session(session))
+      .andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void logoutRequiresCsrfToken() throws Exception {
     mvc.perform(post("/api/auth/logout"))
       .andExpect(status().isForbidden());
   }
