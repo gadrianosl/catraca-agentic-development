@@ -27,15 +27,20 @@ class TicketPurchaseConcurrencyIntegrationTest {
   @Autowired TicketService tickets;
 
   private final String participantId = UUID.randomUUID().toString();
+  private final String organizerId = UUID.randomUUID().toString();
   private final String participantEmail = "load-" + UUID.randomUUID() + "@catraca.local";
   private final List<String> eventIds = new ArrayList<>();
 
   @BeforeEach
-  void createParticipant() {
+  void createUsers() {
     jdbc.update("""
       INSERT INTO app_user (id, name, email, password_hash, role)
       VALUES (?, 'Load Test Participant', ?, 'not-used', 'PARTICIPANT')
       """, participantId, participantEmail);
+    jdbc.update("""
+      INSERT INTO app_user (id, name, email, password_hash, role)
+      VALUES (?, 'Load Test Organizer', ?, 'not-used', 'ORGANIZER')
+      """, organizerId, "organizer-" + organizerId + "@catraca.local");
   }
 
   @AfterEach
@@ -44,7 +49,7 @@ class TicketPurchaseConcurrencyIntegrationTest {
       jdbc.update("DELETE FROM ticket WHERE event_id = ?", eventId);
       jdbc.update("DELETE FROM event WHERE id = ?", eventId);
     }
-    jdbc.update("DELETE FROM app_user WHERE id = ?", participantId);
+    jdbc.update("DELETE FROM app_user WHERE id IN (?, ?)", participantId, organizerId);
   }
 
   @Test
@@ -58,9 +63,8 @@ class TicketPurchaseConcurrencyIntegrationTest {
     eventIds.add(eventId);
     jdbc.update("""
       INSERT INTO event (id, organizer_id, name, starts_at, venue, capacity, price_cents, status)
-      VALUES (?, (SELECT id FROM app_user WHERE role = 'ORGANIZER' LIMIT 1),
-              'Concurrency Test', ?, 'Test Venue', 5, 9900, 'published')
-      """, eventId, java.sql.Timestamp.from(Instant.now().plusSeconds(3600)));
+      VALUES (?, ?, 'Concurrency Test', ?, 'Test Venue', 5, 9900, 'published')
+      """, eventId, organizerId, java.sql.Timestamp.from(Instant.now().plusSeconds(3600)));
 
     int requests = 30;
     CountDownLatch ready = new CountDownLatch(requests);
