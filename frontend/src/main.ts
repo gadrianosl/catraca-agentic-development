@@ -189,6 +189,22 @@ class AppComponent implements OnInit {
   loadEvents(): void {
     this.http.get<EventView[]>(this.api + '/events').subscribe({next: rows => this.events = rows, error: () => this.message = 'Não foi possível carregar os eventos.'});
   }
+  loadManagedEvents(): void {
+    this.http.get<EventView[]>(this.api + '/organizer/events', {withCredentials:true}).subscribe({next: rows => this.managedEvents = rows, error: () => this.checkInMessage = 'Não foi possível carregar os eventos.'});
+  }
+  async checkIn(): Promise<void> {
+    if (!this.managedEventId || !this.checkInCode.trim()) return;
+    this.busy = true; this.checkInMessage = '';
+    try {
+      const token = await this.csrfToken();
+      const result = await firstValueFrom(this.http.post<CheckInResult>(this.api + '/organizer/events/' + this.managedEventId + '/check-in', {code:this.checkInCode.trim()}, {withCredentials:true,headers:new HttpHeaders({'X-XSRF-TOKEN':token})}));
+      this.checkInMessage = result.message; this.checkInSuccess = result.checkedIn;
+      if (result.checkedIn) this.checkInCode = '';
+    } catch (error: any) {
+      this.checkInMessage = error?.status === 403 ? 'Acesso negado.' : error?.status === 404 ? 'Evento não encontrado.' : 'Não foi possível validar o ingresso.';
+      this.checkInSuccess = false;
+    } finally { this.busy = false; }
+  }
   loadTickets(): void {
     this.http.get<TicketRow[]>(this.api + '/participant/tickets', {withCredentials:true}).subscribe({next: rows => this.myTickets = rows, error: () => this.myTickets = []});
   }
