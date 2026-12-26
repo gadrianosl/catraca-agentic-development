@@ -65,9 +65,16 @@ public class EventService {
 
   @Transactional
   public EventView cancel(String organizerEmail, String eventId) {
-    EventView event = findOwned(organizerEmail, eventId);
-    if (!"published".equals(event.status())) throw conflict("Only published events can be cancelled");
+    findOwned(organizerEmail, eventId);
+    // Lock the event before touching tickets. Payment completion uses the same lock order.
+    List<String> statuses = jdbc.query("SELECT status FROM event WHERE id = ? FOR UPDATE",
+      (rs, row) -> rs.getString("status"), eventId);
+    if (statuses.isEmpty() || !"published".equals(statuses.get(0)))
+      throw conflict("Only published events can be cancelled");
+
     jdbc.update("UPDATE event SET status = 'cancelled' WHERE id = ?", eventId);
+    jdbc.update("UPDATE ticket SET status = 'cancelled' WHERE event_id = ? AND status = 'pending'", eventId);
+    jdbc.update("UPDATE ticket SET status = 'refunded' WHERE event_id = ? AND status = 'confirmed'", eventId);
     return findOwned(organizerEmail, eventId);
   }
 

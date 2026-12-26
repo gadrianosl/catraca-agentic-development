@@ -26,3 +26,11 @@ seed:
   participant:
     email: ${SEED_PARTICIPANT_EMAIL:participante@catraca.local}
     password: ${SEED_PARTICIPANT_PASSWORD:Participante123!}
+
+payment:
+  simulator:
+    enabled: ${PAYMENT_SIMULATOR_ENABLED:true}
+    fast-min-delay-ms: ${PAYMENT_FAST_MIN_DELAY_MS:2000}
+    fast-max-delay-ms: ${PAYMENT_FAST_MAX_DELAY_MS:5000}
+    slow-min-delay-ms: ${PAYMENT_SLOW_MIN_DELAY_MS:30000}
+    slow-max-delay-ms: ${PAYMENT_SLOW_MAX_DELAY_MS:40000}

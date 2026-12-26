@@ -21,7 +21,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
-@SpringBootTest
+@SpringBootTest(properties = "payment.simulator.enabled=false")
 class TicketPurchaseConcurrencyIntegrationTest {
   @Autowired JdbcTemplate jdbc;
   @Autowired TicketService tickets;
