@@ -25,7 +25,7 @@ public class PartnerApiKeyFilter extends OncePerRequestFilter {
 
   @Override
   protected boolean shouldNotFilter(HttpServletRequest request) {
-    return !request.getRequestURI().startsWith(request.getContextPath() + "/api/partner/");
+    "OPTIONS".equalsIgnoreCase(request.getMethod()) || !request.getRequestURI().startsWith(request.getContextPath() + "/api/partner/");
   }
 
   @Override
