@@ -18,14 +18,25 @@ public class SeedConfiguration {
       @Value("${seed.organizer-b.email}") String organizerBEmail,
       @Value("${seed.organizer-b.password}") String organizerBPassword,
       @Value("${seed.participant.email}") String participantEmail,
-      @Value("${seed.participant.password}") String participantPassword) {
+      @Value("${seed.participant.password}") String participantPassword,
+      @Value("${partner.api-key}") String partnerApiKey) {
     return args -> {
       if (!enabled) return;
       BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
       insertIfMissing(jdbc, organizerAEmail, organizerAPassword, "ORGANIZER", encoder);
       insertIfMissing(jdbc, organizerBEmail, organizerBPassword, "ORGANIZER", encoder);
       insertIfMissing(jdbc, participantEmail, participantPassword, "PARTICIPANT", encoder);
+      seedPartnerKey(jdbc, partnerApiKey, encoder);
     };
+  }
+
+  private void seedPartnerKey(JdbcTemplate jdbc, String apiKey, BCryptPasswordEncoder encoder) {
+    Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM partner_api_key WHERE name = 'local-development'", Integer.class);
+    if (count == null || count == 0) {
+      jdbc.update("INSERT INTO partner_api_key (id, name, key_hash, active) VALUES (UUID(), 'local-development', ?, TRUE)", encoder.encode(apiKey));
+    } else {
+      jdbc.update("UPDATE partner_api_key SET key_hash = ?, active = TRUE WHERE name = 'local-development'", encoder.encode(apiKey));
+    }
   }
 
   private void insertIfMissing(JdbcTemplate jdbc, String email, String password,

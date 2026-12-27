@@ -2,7 +2,7 @@
 
 MVP de venda e gestão de ingressos para eventos pequenos, construído a partir do brief do desafio e com desenvolvimento orientado por especificações (SDD).
 
-> **Estado atual:** harness inicial publicado; execução real ainda precisa ser validada em uma máquina com Docker. As features de negócio ainda não foram implementadas.
+> **Estado atual:** F01–F06 integradas na `main`; F07 em implementação por PR. O runtime Docker ainda precisa de validação local.
 
 ## Como rodar
 Pré-requisitos planejados: Git, Docker e Docker Compose; Node.js LTS para desenvolvimento frontend. Runtime Java será executado em container.
@@ -23,7 +23,7 @@ Serão criadas por seed idempotente na etapa de infraestrutura. Credenciais loca
 - Organizador B: `organizador.b@catraca.local` / `OrganizadorB123!`
 - Participante: `participante@catraca.local` / `Participante123!`
 
-A seed é idempotente e habilitada explicitamente pelo Compose local. Não use essas credenciais em produção. O gateway permanece simulado.
+A seed é idempotente e habilitada explicitamente pelo Compose local. Não use essas credenciais em produção. O gateway permanece simulado.\n\n### API de parceiros (desenvolvimento)\n\nA chave local padrão é `catraca-partner-dev-key`, configurável por `PARTNER_API_KEY`. Envie-a no header `X-Api-Key`. O banco armazena somente o hash BCrypt. Essa chave é exclusiva para desenvolvimento; configure um segredo forte fora do ambiente local.\n\n```bash\ncurl -H "X-Api-Key: catraca-partner-dev-key" http://localhost:8080/api/partner/events\n```
 
 ## Mapa de artefatos
 | Artefato | Caminho |
@@ -39,7 +39,7 @@ A seed é idempotente e habilitada explicitamente pelo Compose local. Não use e
 | F04 — Gateway | [spec](features/F04-payment/spec.md) · [plan](features/F04-payment/plan.md) · [contract](features/F04-payment/contract.md) · [evaluations](features/F04-payment/evaluations/) |
 | F05 — Check-in | [spec](features/F05-checkin/spec.md) · [plan](features/F05-checkin/plan.md) · [contract](features/F05-checkin/contract.md) · [evaluations](features/F05-checkin/evaluations/) |
 | F06 — Painel | [spec](features/F06-dashboard/spec.md) · [plan](features/F06-dashboard/plan.md) · [contract](features/F06-dashboard/contract.md) · [evaluations](features/F06-dashboard/evaluations/) |
-| F07 — API parceiros | [spec](features/F07-partner-api/spec.md) · [plan](features/F07-partner-api/plan.md) · [contract](features/F07-partner-api/contract.md) · [evaluations](features/F07-partner-api/evaluations/) |
+| F07 — API parceiros | [spec](features/F07-partner-api/spec.md) · [plan](features/F07-partner-api/plan.md) · [contract](features/F07-partner-api/contract.md) · [evaluations](features/F07-partner-api/evaluations/). |
 
 ## Harness local
 
@@ -49,12 +49,12 @@ A seed é idempotente e habilitada explicitamente pelo Compose local. Não use e
 4. Execute `make gates` para validar configuração Compose, testes backend, build Angular e health da API.
 5. Execute `make down` para parar os serviços. `make clean` também remove o volume do banco.
 
-O harness inicial é uma fundação de desenvolvimento, não uma implantação de produção. As funcionalidades de negócio ainda serão implementadas por feature/PR.
+O harness é uma fundação de desenvolvimento, não uma implantação de produção. As features são entregues por branches e PRs independentes.
 
 ## Features
 F01 Identidade; F02 Gestão de eventos; F03 Vitrine e compras; F04 Gateway; F05 Check-in; F06 Painel; F07 API de parceiros.
 
-Cada feature terá `spec.md`, `plan.md`, `contract.md` e `evaluations/`. Esses artefatos serão criados antes da implementação da feature.
+Cada feature mantém `spec.md`, `plan.md`, `contract.md` e `evaluations/`; relatórios independentes são registrados após validação.
 
 ## Waves e PRs
 Plano em [docs/dependency-graph.md](docs/dependency-graph.md). Os links dos PRs paralelos serão registrados aqui quando existirem.

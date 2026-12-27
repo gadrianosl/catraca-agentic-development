@@ -32,6 +32,7 @@ services:
       SEED_ORGANIZER_B_PASSWORD: ${SEED_ORGANIZER_B_PASSWORD:-OrganizadorB123!}
       SEED_PARTICIPANT_EMAIL: ${SEED_PARTICIPANT_EMAIL:-participante@catraca.local}
       SEED_PARTICIPANT_PASSWORD: ${SEED_PARTICIPANT_PASSWORD:-Participante123!}
+      PARTNER_API_KEY: ${PARTNER_API_KEY:-catraca-partner-dev-key}
     ports: ["8080:8080"]
     volumes: ["./backend:/workspace", "maven_cache:/root/.m2"]
     depends_on:
