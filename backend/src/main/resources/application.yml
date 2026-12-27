@@ -26,6 +26,8 @@ seed:
   participant:
     email: ${SEED_PARTICIPANT_EMAIL:participante@catraca.local}
     password: ${SEED_PARTICIPANT_PASSWORD:Participante123!}
+partner:
+  api-key: ${PARTNER_API_KEY:catraca-partner-dev-key}
 
 payment:
   simulator:

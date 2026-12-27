@@ -1,10 +1,12 @@
 package br.com.catraca.config;
 
 import br.com.catraca.security.DatabaseUserDetailsService;
+import br.com.catraca.security.PartnerApiKeyFilter;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
@@ -15,6 +17,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
@@ -48,7 +51,7 @@ public class SecurityConfiguration {
     CorsConfiguration cors = new CorsConfiguration();
     cors.setAllowedOrigins(List.of("http://localhost:4200"));
     cors.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-    cors.setAllowedHeaders(List.of("Content-Type", "X-XSRF-TOKEN"));
+    cors.setAllowedHeaders(List.of("Content-Type", "X-XSRF-TOKEN", "X-Api-Key"));
     cors.setAllowCredentials(true);
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
     source.registerCorsConfiguration("/api/**", cors);
@@ -56,13 +59,22 @@ public class SecurityConfiguration {
   }
 
   @Bean
+  FilterRegistrationBean<PartnerApiKeyFilter> disableContainerRegistration(PartnerApiKeyFilter filter) {
+    FilterRegistrationBean<PartnerApiKeyFilter> registration = new FilterRegistrationBean<>(filter);
+    registration.setEnabled(false);
+    return registration;
+  }
+
+  @Bean
   SecurityFilterChain securityFilterChain(HttpSecurity http, DaoAuthenticationProvider provider,
-      SecurityContextRepository contextRepository) throws Exception {
+      SecurityContextRepository contextRepository, PartnerApiKeyFilter partnerApiKeyFilter) throws Exception {
     http.cors(Customizer.withDefaults())
       .authenticationProvider(provider)
+      .addFilterBefore(partnerApiKeyFilter, UsernamePasswordAuthenticationFilter.class)
       .securityContext(context -> context.securityContextRepository(contextRepository))
       .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
-      .csrf(csrf -> csrf.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse()))
+      .csrf(csrf -> csrf.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+        .ignoringRequestMatchers("/api/partner/**"))
       .authorizeHttpRequests(auth -> auth
         .requestMatchers("/actuator/health", "/api/auth/csrf", "/api/auth/register", "/api/auth/login").permitAll()
         .requestMatchers("/api/auth/me").authenticated()
