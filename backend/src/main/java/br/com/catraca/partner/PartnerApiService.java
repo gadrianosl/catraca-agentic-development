@@ -1,7 +1,6 @@
 package br.com.catraca.partner;
 
 import br.com.catraca.tickets.TicketService;
-import java.sql.Timestamp;
 import java.util.List;
 import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
