@@ -23,7 +23,15 @@ Serão criadas por seed idempotente na etapa de infraestrutura. Credenciais loca
 - Organizador B: `organizador.b@catraca.local` / `OrganizadorB123!`
 - Participante: `participante@catraca.local` / `Participante123!`
 
-A seed é idempotente e habilitada explicitamente pelo Compose local. Não use essas credenciais em produção. O gateway permanece simulado.\n\n### API de parceiros (desenvolvimento)\n\nA chave local padrão é `catraca-partner-dev-key`, configurável por `PARTNER_API_KEY`. Envie-a no header `X-Api-Key`. O banco armazena somente o hash BCrypt. Essa chave é exclusiva para desenvolvimento; configure um segredo forte fora do ambiente local.\n\n```bash\ncurl -H "X-Api-Key: catraca-partner-dev-key" http://localhost:8080/api/partner/events\n```
+A seed é idempotente e habilitada explicitamente pelo Compose local. Não use essas credenciais em produção. O gateway permanece simulado.
+
+### API de parceiros (desenvolvimento)
+
+A chave local padrão é `catraca-partner-dev-key`, configurável por `PARTNER_API_KEY`. Envie-a no header `X-Api-Key`. O banco armazena somente o hash BCrypt. Essa chave é exclusiva para desenvolvimento; configure um segredo forte fora do ambiente local.
+
+```bash
+curl -H "X-Api-Key: catraca-partner-dev-key" http://localhost:8080/api/partner/events
+```
 
 ## Mapa de artefatos
 | Artefato | Caminho |
