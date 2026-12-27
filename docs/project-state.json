@@ -1,55 +1,74 @@
 {
   "project": "catraca-agentic-development",
-  "status": "harness_bootstrap_committed_not_runtime_verified",
-  "updatedAt": "2026-12-24",
+  "status": "all_features_implemented_and_merged_independent_evaluation_and_local_runtime_verification_pending",
+  "updatedAt": "2026-12-27",
   "features": {
     "F01": {
       "name": "Identidade e autorização",
-      "status": "planned",
+      "status": "merged_independent_evaluation_pending",
+      "pullRequest": 1,
+      "mergeCommit": "f799a9529c3ff2c6186b35dbad00959989113fc2",
       "latestEvaluation": null
     },
     "F02": {
       "name": "Gestão de eventos",
-      "status": "planned",
+      "status": "merged_independent_evaluation_pending",
+      "pullRequest": 2,
+      "mergeCommit": "eadd35fdbf0651f221d29fae586f2d7848273aec",
       "latestEvaluation": null
     },
     "F03": {
       "name": "Vitrine e compras",
-      "status": "planned",
+      "status": "merged_independent_evaluation_pending",
+      "pullRequest": 3,
+      "mergeCommit": "16a7ef478541adb442e27c992a49e6e6ecd6f5d5",
       "latestEvaluation": null
     },
     "F04": {
       "name": "Gateway simulado",
-      "status": "planned",
+      "status": "merged_independent_evaluation_pending",
+      "pullRequest": 4,
+      "mergeCommit": "faba5dbe58563e4e5e15570798b692a9fde4ccf0",
       "latestEvaluation": null
     },
     "F05": {
       "name": "Check-in",
-      "status": "planned",
+      "status": "merged_independent_evaluation_pending",
+      "pullRequest": 5,
+      "mergeCommit": "102b947d1bda55f9de744d9479993e64b88a04a3",
       "latestEvaluation": null
     },
     "F06": {
       "name": "Painel",
-      "status": "planned",
+      "status": "merged_independent_evaluation_pending",
+      "pullRequest": 6,
+      "mergeCommit": "4d81767ed7b365b9afd3574fa8f2a488cbb89230",
       "latestEvaluation": null
     },
     "F07": {
       "name": "API de parceiros",
-      "status": "planned",
+      "status": "merged_ci_green_independent_evaluation_pending",
+      "pullRequest": 7,
+      "mergeCommit": "fcae86a5c282942a73ccfed38b70d4b587e6fc44",
       "latestEvaluation": null
     }
   },
   "waves": {
-    "W0": "harness_bootstrap_committed_pending_runtime_verification",
-    "W1": "planned",
-    "W2": "planned",
-    "W3": "planned",
-    "W4": "planned"
+    "W0": "harness_bootstrap_committed_pending_local_runtime_verification",
+    "W1": "features_implemented_and_merged_independent_evaluation_pending",
+    "W2": "features_implemented_and_merged_independent_evaluation_pending",
+    "W3": "features_implemented_and_merged_independent_evaluation_pending",
+    "W4": "features_implemented_and_merged_independent_evaluation_pending"
   },
   "harness": {
     "up": "make up",
     "down": "make down",
     "gates": "make gates",
     "status": "committed_not_runtime_verified"
-  }
+  },
+  "outstanding": [
+    "Independent evaluation reports for F01-F07 against exact merged commits",
+    "Local Docker runtime verification with make up and make gates",
+    "Resolve any defects found by independent evaluations and re-evaluate corrected commits"
+  ]
 }

@@ -2,7 +2,7 @@
 
 MVP de venda e gestão de ingressos para eventos pequenos, construído a partir do brief do desafio e com desenvolvimento orientado por especificações (SDD).
 
-> **Estado atual:** F01–F06 integradas na `main`; F07 em implementação por PR. O runtime Docker ainda precisa de validação local.
+> **Estado atual:** F01–F07 implementadas e integradas na `main` por PRs independentes. A CI da F07 passou nos jobs backend, frontend e compose. As avaliações independentes das sete features e a validação do runtime Docker local ainda estão pendentes.
 
 ## Como rodar
 Pré-requisitos planejados: Git, Docker e Docker Compose; Node.js LTS para desenvolvimento frontend. Runtime Java será executado em container.
@@ -18,7 +18,7 @@ Comandos disponíveis no harness inicial (Docker Compose v2, Docker e curl neces
 - API parceiros: `http://localhost:8080/api/partner`
 
 ## Credenciais
-Serão criadas por seed idempotente na etapa de infraestrutura. Credenciais locais (somente desenvolvimento, alteráveis em `.env`):
+São criadas por seed idempotente no Compose local. Credenciais locais (somente desenvolvimento, alteráveis em `.env`):
 - Organizador A: `organizador.a@catraca.local` / `OrganizadorA123!`
 - Organizador B: `organizador.b@catraca.local` / `OrganizadorB123!`
 - Participante: `participante@catraca.local` / `Participante123!`
@@ -62,10 +62,10 @@ O harness é uma fundação de desenvolvimento, não uma implantação de produ�
 ## Features
 F01 Identidade; F02 Gestão de eventos; F03 Vitrine e compras; F04 Gateway; F05 Check-in; F06 Painel; F07 API de parceiros.
 
-Cada feature mantém `spec.md`, `plan.md`, `contract.md` e `evaluations/`; relatórios independentes são registrados após validação.
+Cada feature mantém `spec.md`, `plan.md`, `contract.md` e `evaluations/`. As implementações estão integradas, mas os sete diretórios de avaliação ainda não contêm relatórios independentes. Não considerar o projeto concluído até concluir essas avaliações e a validação local do harness.
 
 ## Waves e PRs
-Plano em [docs/dependency-graph.md](docs/dependency-graph.md). Os links dos PRs paralelos serão registrados aqui quando existirem.
+Plano em [docs/dependency-graph.md](docs/dependency-graph.md). PRs integradas: [#1 F01](https://github.com/gadrianosl/catraca-agentic-development/pull/1), [#2 F02](https://github.com/gadrianosl/catraca-agentic-development/pull/2), [#3 F03](https://github.com/gadrianosl/catraca-agentic-development/pull/3), [#4 F04](https://github.com/gadrianosl/catraca-agentic-development/pull/4), [#5 F05](https://github.com/gadrianosl/catraca-agentic-development/pull/5), [#6 F06](https://github.com/gadrianosl/catraca-agentic-development/pull/6) e [#7 F07](https://github.com/gadrianosl/catraca-agentic-development/pull/7).
 
 ## Decisões técnicas
 - Stack proposta: Java 21 + Spring Boot, Angular, MySQL 8 e Docker Compose.
