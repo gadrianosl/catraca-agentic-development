@@ -1,3 +1,5 @@
 # Avaliações — F06
 
-Nenhuma avaliação realizada. Cada relatório deve ser novo e imutável, com data, commit SHA, ferramenta/modelo, veredito por item do contrato e evidências objetivas. Avaliador independente do implementador.
+Nenhuma avaliação independente realizada. Relatório imutável por SHA, data, ferramenta/modelo, ambiente, comandos, veredito C01–C08 e evidências.
+
+A avaliação deve incluir fixtures em MySQL 8.4 e comparar a resposta com cálculo independente. C06 requer ticket criado via F07 quando a integração estiver disponível.

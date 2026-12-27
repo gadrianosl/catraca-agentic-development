@@ -12,6 +12,7 @@ interface TicketView {
   id: string; eventId: string; code: string; status: string; priceCents: number; createdAt: string;
 }
 interface CheckInResult { message: string; checkedIn: boolean; }
+interface DashboardView { eventId:string; confirmed:number; pending:number; checkIns:number; availableSeats:number; revenueCents:number; refunded:number; }
 interface TicketRow {
   id: string; eventId: string; eventName: string; startsAt: string; venue: string;
   code: string; status: string; priceCents: number; purchasedAt: string;
@@ -49,6 +50,19 @@ interface TicketRow {
         </form>
       </section>
 
+      <section *ngIf="role === 'ORGANIZER'" class="dashboard-panel">
+        <div class="section-heading"><div><p class="eyebrow">GESTÃO DO EVENTO</p><h2>Painel de indicadores</h2></div><button class="text-button" (click)="loadDashboard()">Atualizar ↻</button></div>
+        <label>Evento<select name="dashboardEvent" [(ngModel)]="dashboardEventId" (ngModelChange)="loadDashboard()"><option value="">Selecione um evento</option><option *ngFor="let event of managedEvents" [value]="event.id">{{ event.name }}</option></select></label>
+        <div class="metrics-grid" *ngIf="dashboard">
+          <article class="metric"><span>Confirmados</span><strong>{{ dashboard.confirmed }}</strong></article>
+          <article class="metric"><span>Pendentes</span><strong>{{ dashboard.pending }}</strong></article>
+          <article class="metric"><span>Check-ins</span><strong>{{ dashboard.checkIns }}</strong></article>
+          <article class="metric"><span>Vagas disponíveis</span><strong>{{ dashboard.availableSeats }}</strong></article>
+          <article class="metric"><span>Receita</span><strong>{{ dashboard.revenueCents / 100 | currency:'BRL' }}</strong></article>
+          <article class="metric"><span>Estornados</span><strong>{{ dashboard.refunded }}</strong></article>
+        </div>
+        <p class="venue" *ngIf="dashboardMessage">{{ dashboardMessage }}</p>
+      </section>
       <section *ngIf="role === 'ORGANIZER'" class="checkin-panel">
         <div><p class="eyebrow">OPERAÇÃO DO EVENTO</p><h2>Validar ingresso</h2><p class="venue">Selecione um evento sob sua responsabilidade e informe o código.</p></div>
         <div class="checkin-form">
@@ -126,6 +140,7 @@ interface TicketRow {
     .empty{background:white;border:1px dashed #cbd5e1;border-radius:12px;padding:30px;color:#64748b;text-align:center}
     .ticket-list{display:grid;gap:10px}.ticket{display:flex;justify-content:space-between;align-items:center;background:white;border:1px solid #e2e8f0;border-radius:12px;padding:18px 22px}
     .ticket-code{text-align:right;display:grid;gap:4px}.ticket-code span{font-size:10px;text-transform:uppercase;color:#ea580c;font-weight:800}.ticket-code strong{font-size:15px;letter-spacing:.08em}.ticket-code small{color:#64748b}
+    .dashboard-panel{background:white;border:1px solid #e2e8f0;border-radius:16px;padding:24px;margin:22px 0}.dashboard-panel select{height:42px;min-width:260px;border:1px solid #cbd5e1;border-radius:8px;padding:0 12px;background:white;color:#172554;font:inherit;margin:8px 0 18px}.metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.metric{display:grid;gap:8px;padding:16px;border:1px solid #e2e8f0;border-radius:12px}.metric span{font-size:12px;color:#64748b;font-weight:700}.metric strong{font-size:25px;color:#1e3a8a;letter-spacing:-.8px}
     .checkin-panel{background:white;border:1px solid #e2e8f0;border-radius:16px;padding:24px;margin:22px 0;display:grid;grid-template-columns:1fr 1.4fr;gap:28px}
     .checkin-form{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.checkin-form select{width:100%;height:42px;border:1px solid #cbd5e1;border-radius:8px;padding:0 12px;background:white;color:#172554;font:inherit}
     .checkin-result{width:100%;margin:4px 0 0;padding:12px;border-radius:8px;background:#fff7ed;color:#9a3412;font-weight:800}.checkin-result.success{background:#ecfdf5;color:#166534}
@@ -143,6 +158,9 @@ class AppComponent implements OnInit {
   password = '';
   email = '';
   role = '';
+  dashboard?: DashboardView;
+  dashboardEventId = '';
+  dashboardMessage = '';
   managedEvents: EventView[] = [];
   managedEventId = '';
   checkInCode = '';
@@ -184,13 +202,17 @@ class AppComponent implements OnInit {
     try {
       const token = await this.csrfToken();
       await firstValueFrom(this.http.post(this.api + '/auth/logout', {}, {withCredentials:true,headers:new HttpHeaders({'X-XSRF-TOKEN':token})}));
-    } finally { this.email = ''; this.role = ''; this.myTickets = []; this.managedEvents = []; this.managedEventId = ''; this.message = 'Você saiu da sua conta.'; }
+    } finally { this.email = ''; this.role = ''; this.myTickets = []; this.managedEvents = []; this.managedEventId = ''; this.dashboard = undefined; this.dashboardEventId = ''; this.dashboardMessage = ''; this.message = 'Você saiu da sua conta.'; }
   }
   loadEvents(): void {
     this.http.get<EventView[]>(this.api + '/events').subscribe({next: rows => this.events = rows, error: () => this.message = 'Não foi possível carregar os eventos.'});
   }
   loadManagedEvents(): void {
-    this.http.get<EventView[]>(this.api + '/organizer/events', {withCredentials:true}).subscribe({next: rows => this.managedEvents = rows, error: () => this.checkInMessage = 'Não foi possível carregar os eventos.'});
+    this.http.get<EventView[]>(this.api + '/organizer/events', {withCredentials:true}).subscribe({next: rows => { this.managedEvents = rows; if (!this.dashboardEventId && rows.length) this.dashboardEventId = rows[0].id; this.loadDashboard(); }, error: () => this.checkInMessage = 'Não foi possível carregar os eventos.'});
+  }
+  loadDashboard(): void {
+    if (!this.dashboardEventId) { this.dashboard = undefined; return; }
+    this.http.get<DashboardView>(this.api + '/organizer/events/' + this.dashboardEventId + '/dashboard', {withCredentials:true}).subscribe({next: data => { this.dashboard = data; this.dashboardMessage = ''; }, error: () => { this.dashboard = undefined; this.dashboardMessage = 'Não foi possível carregar os indicadores deste evento.'; }});
   }
   async checkIn(): Promise<void> {
     if (!this.managedEventId || !this.checkInCode.trim()) return;
